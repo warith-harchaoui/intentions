@@ -212,8 +212,10 @@ _N_HELD_OUT = 210
 _RNG = np.random.default_rng(seed=42)
 
 
-def _bootstrap_llm(acc: float, n: int = _N_HELD_OUT, b: int = _N_BOOTSTRAP) -> list[float]:
-    """Return ``b`` bootstrap accuracy samples for an LLM with observed ``acc`` on ``n`` examples.
+def _bootstrap_llm(
+    acc: float, n: int = _N_HELD_OUT, b: int = _N_BOOTSTRAP
+) -> list[float]:
+    """Return ``b`` bootstrap accuracies for an LLM scoring ``acc`` on ``n`` items.
 
     Each sample is drawn as Binomial(n, acc)/n — the exact distribution of
     the held-out accuracy estimator under i.i.d. Bernoulli trials.
