@@ -29,6 +29,8 @@ import json
 import logging
 from pathlib import Path
 
+import os_helper as osh
+
 from intent_engine.config import get_settings
 from intent_engine.router import IntentRouter
 
@@ -335,7 +337,7 @@ def run() -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point: render every confusion-matrix heatmap."""
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    osh.init_logging(level=logging.INFO, stdout=False, log_format="%(message)s")
     for path in run():
         print(f"Figure écrite : {path}")
     return 0

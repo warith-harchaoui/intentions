@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import os_helper as osh
 
 from intent_engine.config import get_settings
 from intent_engine.llm_engine import LlmIntentEngine, experiment_prompt
@@ -302,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     import argparse
 
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    osh.init_logging(level=logging.INFO, stdout=False, log_format="%(message)s")
     parser = argparse.ArgumentParser(
         prog="eval.llm_shootout",
         description="Compare des LLM locaux et des prompts sur la tâche d'intention.",

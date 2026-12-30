@@ -35,6 +35,9 @@ dependencies = [
     "langdetect>=1.0.9",
     # Parse locales/i18n.yaml (single source of truth for GUI copy + prompts).
     "PyYAML>=6.0",
+    # Suite toolbox: logging setup in the entry points, self-cleaning
+    # temporary training files (temporary_file() arrived in 5.1.0).
+    "os-helper>=5.1.0",
 ]
 
 [project.optional-dependencies]

@@ -39,6 +39,7 @@ import math
 import time
 
 import httpx
+import os_helper as osh
 
 from intent_engine.config import get_settings
 from intent_engine.router import IntentRouter
@@ -210,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     import argparse
 
-    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    osh.init_logging(level=logging.WARNING, stdout=False, log_format="%(message)s")
     parser = argparse.ArgumentParser(
         prog="eval.bench",
         description="Chronométrage robuste (CPU + compute Ollama, pas wall-clock).",

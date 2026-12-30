@@ -63,10 +63,10 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import tempfile
 from pathlib import Path
 
 import numpy as np
+import os_helper as osh
 import skrub
 from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin
 from sklearn.ensemble import RandomForestClassifier
@@ -360,30 +360,28 @@ class FastTextCustomClf(BaseEstimator, ClassifierMixin):
         from intent_engine.fasttext_engine import _LABEL_PREFIX, _normalise
 
         self.classes_ = np.unique(y)
-        with tempfile.NamedTemporaryFile(
-            "w", suffix=".txt", delete=False, encoding="utf-8"
-        ) as handle:
+        # ``osh.temporary_file`` removes the training file even if fit raises.
+        with osh.temporary_file(mode="w", suffix=".txt") as handle:
             for text, label in zip(X, y):
                 handle.write(f"{_LABEL_PREFIX}{label} {_normalise(text)}\n")
-            train_path = handle.name
-        # ``thread=1`` + a fixed ``seed`` make training deterministic: multi-
-        # threaded fastText updates in a non-reproducible order, which would
-        # jitter the held-out accuracy run to run. Evaluation must be exactly
-        # repeatable, so we trade the shipped engine's speed for determinism.
-        self.model_ = fasttext.train_supervised(
-            input=train_path,
-            epoch=40,
-            lr=0.5,
-            wordNgrams=2,
-            dim=100,
-            minn=3,
-            maxn=5,
-            loss="softmax",
-            thread=1,
-            seed=_SEED,
-            verbose=0,
-        )
-        Path(train_path).unlink(missing_ok=True)
+            handle.flush()
+            # ``thread=1`` + a fixed ``seed`` make training deterministic: multi-
+            # threaded fastText updates in a non-reproducible order, which would
+            # jitter the held-out accuracy run to run. Evaluation must be exactly
+            # repeatable, so we trade the shipped engine's speed for determinism.
+            self.model_ = fasttext.train_supervised(
+                input=handle.name,
+                epoch=40,
+                lr=0.5,
+                wordNgrams=2,
+                dim=100,
+                minn=3,
+                maxn=5,
+                loss="softmax",
+                thread=1,
+                seed=_SEED,
+                verbose=0,
+            )
         return self
 
     def predict_proba(self, X) -> np.ndarray:
@@ -619,7 +617,7 @@ def main() -> None:
         help="only the two backbone-free engines (TF-IDF, learned fastText)",
     )
     args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    osh.init_logging(level=logging.INFO, stdout=False, log_format="%(message)s")
     run(fast=args.fast)
 
 

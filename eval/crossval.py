@@ -47,6 +47,7 @@ import logging
 from pathlib import Path
 
 import numpy as np
+import os_helper as osh
 from sklearn.model_selection import RepeatedStratifiedKFold
 
 from intent_engine.config import get_settings
@@ -461,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     import argparse
 
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    osh.init_logging(level=logging.INFO, stdout=False, log_format="%(message)s")
     parser = argparse.ArgumentParser(
         prog="eval.crossval",
         description="Base de test statistique (bootstrap + validation croisée).",

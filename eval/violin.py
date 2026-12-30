@@ -37,6 +37,7 @@ import logging
 from pathlib import Path
 
 import numpy as np
+import os_helper as osh
 
 logger = logging.getLogger(__name__)
 
@@ -524,7 +525,7 @@ def main(argv: list[str] | None = None) -> int:
     int
         Process exit code.
     """
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    osh.init_logging(level=logging.INFO, stdout=False, log_format="%(message)s")
     for path in render_all():
         print(f"Figure écrite : {path}")
     return 0

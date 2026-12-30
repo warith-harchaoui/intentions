@@ -30,6 +30,8 @@ from __future__ import annotations
 import argparse
 import logging
 
+import os_helper as osh
+
 from .config import get_settings
 from .router import IntentRouter
 
@@ -276,7 +278,7 @@ def main(argv: list[str] | None = None) -> int:
     """
     # Configure logging once, at the entry point, so library modules that use
     # ``logging`` produce visible output without each configuring it.
-    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    osh.init_logging(level=logging.WARNING, stdout=False, log_format="%(message)s")
     parser = build_parser()
     args = parser.parse_args(argv)
     # Build the router against the chosen KB folder, then dispatch to the

@@ -42,11 +42,11 @@ from __future__ import annotations
 
 import logging
 import re
-import tempfile
 import time
 from pathlib import Path
 
 import numpy as np
+import os_helper as osh
 from sklearn.linear_model import LogisticRegression
 
 from .base import IntentEngine, IntentPrediction, IntentResult
@@ -135,30 +135,28 @@ class FastTextSupervisedEngine(IntentEngine):
                 "fastText engine needs at least two distinct intents to train."
             )
         # fastText trains from a file in ``__label__<id> <text>`` format; write
-        # a temporary one, train, then discard it.
-        with tempfile.NamedTemporaryFile(
-            "w", suffix=".txt", delete=False, encoding="utf-8"
-        ) as handle:
+        # a temporary one, train, then discard it. ``osh.temporary_file``
+        # removes it even when training raises.
+        with osh.temporary_file(mode="w", suffix=".txt") as handle:
             for text, label in zip(texts, labels):
                 handle.write(f"{_LABEL_PREFIX}{label} {_normalise(text)}\n")
-            train_path = handle.name
-        # Classic fastText hyper-parameters for small, in-domain text:
-        # word bigrams capture short collocations, character n-grams (minn/maxn)
-        # give robustness to morphology/typos, softmax loss for a clean
-        # probability, and enough epochs to converge on a few hundred lines.
-        self._model = fasttext.train_supervised(
-            input=train_path,
-            epoch=40,
-            lr=0.5,
-            wordNgrams=2,
-            dim=100,
-            minn=3,
-            maxn=5,
-            loss="softmax",
-            verbose=0,
-        )
-        # Clean up the temporary training file.
-        Path(train_path).unlink(missing_ok=True)
+            handle.flush()
+            # Classic fastText hyper-parameters for small, in-domain text:
+            # word bigrams capture short collocations, character n-grams
+            # (minn/maxn) give robustness to morphology/typos, softmax loss for
+            # a clean probability, and enough epochs to converge on a few
+            # hundred lines.
+            self._model = fasttext.train_supervised(
+                input=handle.name,
+                epoch=40,
+                lr=0.5,
+                wordNgrams=2,
+                dim=100,
+                minn=3,
+                maxn=5,
+                loss="softmax",
+                verbose=0,
+            )
         self._kb = kb
         return self
 

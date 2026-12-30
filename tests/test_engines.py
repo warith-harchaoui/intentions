@@ -238,6 +238,30 @@ def test_fasttext_custom_classifies(kb: KnowledgeBase) -> None:
     assert "fastText" in engine.classify("bonjour").meta["backend"]
 
 
+def test_fasttext_training_file_removed_when_training_fails(
+    kb: KnowledgeBase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed fastText fit leaves no training file in the temp folder."""
+    fasttext = pytest.importorskip("fasttext", reason="fasttext-wheel not installed")
+    from pathlib import Path
+
+    from intent_engine.fasttext_engine import FastTextSupervisedEngine
+
+    seen: list[Path] = []
+
+    def failing_train(input: str, **kwargs: object) -> None:
+        # Record the file fastText would read, prove it holds the KB, then fail.
+        seen.append(Path(input))
+        assert seen[0].read_text(encoding="utf-8").startswith("__label__")
+        raise RuntimeError("training failed")
+
+    monkeypatch.setattr(fasttext, "train_supervised", failing_train)
+    with pytest.raises(RuntimeError, match="training failed"):
+        FastTextSupervisedEngine().fit(kb)
+    assert len(seen) == 1
+    assert not seen[0].exists()
+
+
 def test_mlp_classifier_learns_separable_data() -> None:
     """The PyTorch MLP head fits a simple separable two-class problem."""
     from intent_engine.mlp import TorchMLPClassifier

@@ -30,6 +30,9 @@ httpx>=0.27.0               # client REST synchrone vers Ollama
 langdetect>=1.0.9           # détecte la langue de la requête (EN/FR)
 PyYAML>=6.0                 # table i18n : locales/i18n.yaml
 
+# --- Boîte à outils de la suite ----------------------------------------------
+os-helper>=5.1.0            # journalisation, fichiers temporaires auto-nettoyés
+
 # --- Évaluation (métriques légères, sans LLM) --------------------------------
 skore>=0.23.0               # CrossValidationReport / ComparisonReport
 skrub>=0.10.0               # pipeline sklearn déclaratif
