@@ -380,4 +380,6 @@ exfiltrate exactly the data the law protects most. Here it stays on the box.
 
 Details and the GDPR discussion in [`PROS_CONS.md`](PROS_CONS.md).
 
+## License
 
+BSD 3-Clause licence, see [`LICENSE`](LICENSE).

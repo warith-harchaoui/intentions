@@ -377,4 +377,6 @@ le plus. Ici, elle reste sur la machine.
 
 Détails et discussion RGPD dans [`PROS_CONS.md`](PROS_CONS.md#le-point-qui-décide-en-assurance--rgpd--données-de-santé).
 
+## Licence
 
+Licence BSD 3-Clause, voir [`LICENSE`](LICENSE).
